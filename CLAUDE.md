@@ -14,3 +14,4 @@ Rules:
 - New files holding user content go through `Private` (0600 in 0700 folders).
 - Keep the skip list in `Recorder.privateTypes` and the pause switch covered by the selftest.
 - No network access and no third-party dependencies without discussing it in an issue.
+- Use `@ViewState`, not `@State`: see `ViewState.swift`. `@State` does not build with the Command Line Tools and the macOS 27 SDK.

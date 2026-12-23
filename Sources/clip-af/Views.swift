@@ -256,8 +256,8 @@ struct GroupPreview: View {
 struct PreviewView: View {
     let row: Row?
     @Binding var chosen: URL?
-    @State private var loaded: Loaded?
-    @State private var siblings: [URL] = []
+    @ViewState private var loaded: Loaded?
+    @ViewState private var siblings: [URL] = []
 
     enum Loaded {
         case text(String)
@@ -436,7 +436,7 @@ struct EditorView: View {
 
 struct SettingsView: View {
     @ObservedObject var model: ClipModel
-    @State private var custom = ""
+    @ViewState private var custom = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: Metric.pad) {
