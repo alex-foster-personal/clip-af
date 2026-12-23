@@ -4,6 +4,8 @@ A macOS clipboard manager: one hotkey opens a panel over whatever you are doing,
 
 Started Tue 13 Oct 2026 as a private tool. This public copy was cleaned up and published, with a fresh history, on Wed 23 Dec 2026.
 
+![The panel opens over a note, a search narrows the history to today's links, three of them are selected and pasted together, then the AI tab previews a skill and recording is paused](docs/demo.gif)
+
 ## Requirements
 
 - macOS 14 or later.
@@ -121,7 +123,7 @@ clip-af --help
 build/clip-af.app/Contents/MacOS/clip-af --selftest
 ```
 
-The checks use temporary folders and private named pasteboards, not your clipboard or your data. `--screenshots DIR` draws the panel from made-up rows into PNG files without showing a window.
+The checks use temporary folders and private named pasteboards, not your clipboard or your data. `--screenshots DIR` draws the panel from made-up rows into PNG files without showing a window. The picture at the top is made from them, with a drawn stand-in for the note.
 
 ## Uninstall
 

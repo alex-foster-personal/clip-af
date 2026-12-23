@@ -5,14 +5,20 @@ import AppKit
 @MainActor
 enum Screenshots {
     static func run(into dir: URL) {
-        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("clip-af-screenshots-\(UUID().uuidString)")
+        // A plain path, because the AI tab's preview shows it. An existing folder is an error, never overwritten.
+        let temp = URL(fileURLWithPath: "/tmp/clip-af-example")
         CFG.root = temp.appendingPathComponent("data")
+        do {
+            try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: false)
+        } catch {
+            fail("screenshots: cannot make \(temp.path): \(error.localizedDescription)")
+        }
         defer { try? FileManager.default.removeItem(at: temp) }
         do {
             NSApplication.shared.setActivationPolicy(.prohibited)
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
-            let skill = temp.appendingPathComponent("release-notes")
+            let skill = temp.appendingPathComponent("skills/release-notes")
             let script = skill.appendingPathComponent("scripts/collect.py")
             try FileManager.default.createDirectory(at: script.deletingLastPathComponent(), withIntermediateDirectories: true)
             let skillFile = skill.appendingPathComponent("SKILL.md")
@@ -31,7 +37,13 @@ enum Screenshots {
                 copied("demo1", "https://example.com/widgets/changelog", "Link", 2, .text("https://example.com/widgets/changelog")),
                 copied("demo2", "Meet Example Person at the north door, 555-0100.", "Text", 9, .text("Meet Example Person at the north door, 555-0100.")),
                 copied("demo3", "widget-mockup.png", "File", 41, .file(URL(fileURLWithPath: "/tmp/example/widget-mockup.png"))),
+                copied("demo5", "https://example.com/recipe-site/plan", "Link", 48, .text("https://example.com/recipe-site/plan")),
+                copied("demo6", "npm test -- fractions", "Text", 55, .text("npm test -- fractions")),
                 copied("demo4", "SELECT name FROM widgets ⏎ WHERE colour = 'teal';", "Text", 75, .text("SELECT name FROM widgets\nWHERE colour = 'teal';")),
+                copied("demo7", "https://example.com/photo-album/issues/12", "Link", 83, .text("https://example.com/photo-album/issues/12")),
+                copied("demo8", "chess-game: castling is still allowed after the king moves", "Text", 96, .text("chess-game: castling is still allowed after the king moves")),
+                copied("demo9", "https://example.com/chess-game/rules", "Link", 60 * 26, .text("https://example.com/chess-game/rules")),
+                copied("demo10", "Bake at 180 for 25 minutes, then rest it for 10.", "Text", 60 * 27, .text("Bake at 180 for 25 minutes, then rest it for 10.")),
             ]
             let snippets = [
                 Row(id: "p:1", title: "Sign-off", subtitle: "Thanks, ⏎ Example Person", payload: .text("Thanks,\nExample Person"), pinnedID: "1", date: ago(20)),
@@ -62,8 +74,8 @@ enum Screenshots {
                 c.model.aiRows = aiRows
                 c.model.selectFirst()
             }
-            func shot(_ name: String) throws {
-                RunLoop.current.run(until: Date().addingTimeInterval(0.8))   // let the views and previews settle
+            func shot(_ name: String, after wait: TimeInterval = 0.8) throws {
+                RunLoop.current.run(until: Date().addingTimeInterval(wait))   // let the views and previews settle
                 guard let view = c.panel.contentView else { throw CocoaError(.fileWriteUnknown) }
                 view.layoutSubtreeIfNeeded()
                 guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { throw CocoaError(.fileWriteUnknown) }
@@ -80,6 +92,20 @@ enum Screenshots {
             try shot("several")
             c.model.showSettings = true
             try shot("settings")
+            fill(.clipboard)
+            let query = "link: today"
+            for count in 1...query.count {
+                c.model.query = String(query.prefix(count))
+                try shot("search-\(count)", after: 0.3)
+            }
+            c.model.move(1, extend: true)
+            try shot("search-two", after: 0.3)
+            c.model.move(1, extend: true)
+            try shot("search-three", after: 0.3)
+            fill(.clipboard)
+            c.model.togglePaused()
+            try shot("paused")
+            c.model.togglePaused()
             fill(.snippets)
             c.model.editing = Draft(pinnedID: nil, name: "Sign-off", text: "Thanks,\nExample Person")
             try shot("editor")
